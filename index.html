@@ -782,6 +782,23 @@ body.yom-kippur #yomKippurClock {
 }
 
 
+ 
+body.hanukkah { background:radial-gradient(ellipse at top,#263c60,#071020 75%) !important; }
+body.hanukkah .card { background:rgba(5,15,33,.94) !important; }
+body.hanukkah h1 { font-size:clamp(28px,3.5vw,65px); }
+body.hanukkah #residentNotice {color:#fff!important;font-weight:800;font-size:clamp(23px,2.6vw,46px)!important;line-height:1.25!important;text-shadow:0 2px 4px #000;}
+@media(min-width:801px){
+ body.hanukkah header {padding:2vh 3vw;}
+ body.hanukkah main {transform:none;min-height:0;gap:2vw;padding:1vh 3vw;align-items:stretch;}
+ body.hanukkah .card {flex:1 1 0;width:auto;min-width:0;min-height:0;padding:1.8vw;}
+ body.hanukkah .card h2 {font-size:clamp(22px,2.2vw,38px);margin:0 0 1vh;}
+ body.hanukkah #shabbatBox > div {font-size:clamp(14px,1.4vw,24px)!important;line-height:1.2!important;margin-bottom:4px!important;}
+ body.hanukkah .daily {gap:4px;}
+ body.hanukkah .day {min-width:0;flex:1;padding:6px 2px;}
+ body.hanukkah .day .deg {font-size:clamp(12px,1.4vw,22px);}
+}
+#hanukkahMenorah {display:none;direction:ltr;text-align:center;font-size:clamp(26px,3vw,50px);letter-spacing:.12em;color:#ffd77a;}
+body.hanukkah #hanukkahMenorah {display:block;}
 </style></head>
 
 <body>
@@ -792,7 +809,7 @@ body.yom-kippur #yomKippurClock {
 </div>
 
 <header>
-  <h1>יחזקאל 7</h1>
+  <div><h1>יחזקאל 7</h1><div id="hanukkahMenorah"></div></div>
   <div class="clock" id="clock"></div>
 </header>
 
@@ -808,7 +825,7 @@ body.yom-kippur #yomKippurClock {
  <div class="card">
   <h2>הודעות</h2>
 
-<div style="font-size: 1.8em; line-height: 1.5;">
+<div id="residentNotice" style="font-size: 1.8em; line-height: 1.5;">
     נא לשמור על השקט והניקיון<br>
     יחזקאל 7<br><br>
     עם ישראל חי 💙
@@ -821,7 +838,6 @@ body.yom-kippur #yomKippurClock {
 
 
   <div id="shabbatBox" class="shabbat-box" style="display:none;"></div>
-</div> 
 </div> 
  <div class="card">
   <h2>מזג אוויר – כפר סבא</h2>
@@ -1423,11 +1439,13 @@ const ThemeController = {
       
       // אם עברנו את 18:00 בערב, אנחנו בודקים את החג של מחר
       let dateToCheck = new Date(now);
+      // Hebcal Chanukah candle events already use the civil lighting date.
+      const civilToday = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
       if (dateToCheck.getHours() >= 18) dateToCheck.setDate(dateToCheck.getDate() + 1);
       const todayStr = dateToCheck.toLocaleDateString('en-CA'); 
       
       // מביא את כל האירועים של היום
-      const todayEvents = data.items.filter(item => item.date === todayStr);
+      const todayEvents = data.items.filter(item => /chanukah/i.test(item.title) ? item.date === civilToday : item.date === todayStr);
       
       for (let event of todayEvents) {
         const title = event.title.toLowerCase();
@@ -1437,7 +1455,7 @@ const ThemeController = {
             activeHoliday = { ...this.holidayData[holidayKey] };
             if (holidayKey === "chanukah") {
               const candleMatch = title.match(/chanukah:\s*(\d+)\s*candle/i);
-              if (candleMatch) activeHoliday.text = `חג חנוכה שמח! · נר ${candleMatch[1]} מתוך 8`;
+              if (candleMatch) activeHoliday.text = `חג חנוכה שמח! · נר ${["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"][Number(candleMatch[1])]}`;
             }
             break;
           }
@@ -1450,11 +1468,11 @@ const ThemeController = {
 
     // גיבוי שנתי שאינו תלוי בחיבור לאתר חיצוני.
     if (!activeHoliday) {
-      const annualHoliday = getAnnualHolidayTheme(now);
+      const annualHoliday = getAnnualHolidayTheme(new Date(now.getTime() + (Number(getIsraelDateParts(now).hour)>=17 ? 86400000 : 0)));
       if (annualHoliday) {
         activeHoliday = { ...this.holidayData[annualHoliday.key] };
         if (annualHoliday.key === "chanukah") {
-          activeHoliday.text = `חג חנוכה שמח! · נר ${annualHoliday.candle} מתוך 8`;
+          activeHoliday.text = `חג חנוכה שמח! · נר ${["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"][annualHoliday.candle]}`;
         }
       }
     }
@@ -1466,6 +1484,7 @@ const ThemeController = {
       // --- מצב חג ---
       if (activeHoliday.className) document.body.classList.add(activeHoliday.className);
       titleEl.innerText = activeHoliday.text;
+      if(activeHoliday.className === "hanukkah") { const n = ["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"].findIndex((v,i)=>i>0 && activeHoliday.text.endsWith(" "+v)); document.getElementById("hanukkahMenorah").textContent = Array.from({length:9},(_,i)=>i===4 || (i>4 ? 9-i : 8-i)<=n ? "🕯️" : "│").join(" "); }
       document.body.style.background = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${activeHoliday.bg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
     } 
