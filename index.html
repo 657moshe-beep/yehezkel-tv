@@ -880,6 +880,25 @@ function getIsraelDateParts(now, calendar = "gregory") {
   );
 }
 
+// תאריכי הדלקה לחנוכה תשפ"ז בכפר סבא, לפי שעון ישראל (Hebcal).
+const hanukkah2026Lightings = [
+  "2026-12-04T16:17:00+02:00", "2026-12-05T17:15:00+02:00",
+  "2026-12-06T16:35:00+02:00", "2026-12-07T16:35:00+02:00",
+  "2026-12-08T16:36:00+02:00", "2026-12-09T16:36:00+02:00",
+  "2026-12-10T16:36:00+02:00", "2026-12-11T16:18:00+02:00"
+].map(Date.parse);
+const hanukkah2026End = Date.parse("2026-12-12T17:16:00+02:00");
+const hanukkahOrdinals = ["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"];
+
+function hanukkah2026Count(now) {
+  const ms = now.getTime();
+  return ms >= hanukkah2026End ? 0 : hanukkah2026Lightings.filter(time => time <= ms).length;
+}
+
+function hanukkahTheme(theme, candle) {
+  return { ...theme, candle, text: `חג חנוכה שמח! · נר ${hanukkahOrdinals[candle]}` };
+}
+
 function isShabbatThemeTime(now = new Date()) {
   const weekday = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Jerusalem",
@@ -1318,6 +1337,18 @@ const ThemeController = {
 
   async init() {
     await this.applyTheme();
+    // עדכון מסך פתוח בזמן ההדלקה, בלי לרענן את העמוד או לקרוא ללוח כל דקה.
+    const checkLightingBoundary = () => {
+      const delay = [...hanukkah2026Lightings, hanukkah2026End]
+        .map(time => time - Date.now()).find(ms => ms > 0);
+      if (delay !== undefined && delay <= 2147483647) {
+        setTimeout(() => {
+          void this.applyTheme();
+          checkLightingBoundary();
+        }, delay);
+      }
+    };
+    checkLightingBoundary();
     // בודק ומרענן כל שעה עגולה
     setInterval(() => this.applyTheme(), 60 * 60 * 1000); 
   },
@@ -1433,7 +1464,10 @@ const ThemeController = {
     
     // 1. נבדוק אם יש חג היום בלוח העברי
     let activeHoliday = null;
-    try {
+    const useHanukkah2026 = israelDate >= "2026-12-04" && israelDate <= "2026-12-13";
+    const scheduledCandle = useHanukkah2026 ? hanukkah2026Count(now) : 0;
+    if (scheduledCandle) activeHoliday = hanukkahTheme(this.holidayData.chanukah, scheduledCandle);
+    if (!activeHoliday) try {
       const res = await fetch('https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&year=now&month=now&ss=on&mf=on&c=off&geo=pos');
       const data = await res.json();
       
@@ -1451,11 +1485,12 @@ const ThemeController = {
         const title = event.title.toLowerCase();
         // מחפש התאמה בין האירוע למילון החגים שלנו
         for (let holidayKey in this.holidayData) {
-          if (title.includes(holidayKey)) {
+          if (title.includes(holidayKey) && !(useHanukkah2026 && holidayKey === "chanukah")) {
             activeHoliday = { ...this.holidayData[holidayKey] };
             if (holidayKey === "chanukah") {
               const candleMatch = title.match(/chanukah:\s*(\d+)\s*candle/i);
-              if (candleMatch) activeHoliday.text = `חג חנוכה שמח! · נר ${["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"][Number(candleMatch[1])]}`;
+              const candle = candleMatch ? Number(candleMatch[1]) : (/8th day/i.test(title) ? 8 : 0);
+              if (candle >= 1 && candle <= 8) activeHoliday = hanukkahTheme(activeHoliday, candle);
             }
             break;
           }
@@ -1469,10 +1504,10 @@ const ThemeController = {
     // גיבוי שנתי שאינו תלוי בחיבור לאתר חיצוני.
     if (!activeHoliday) {
       const annualHoliday = getAnnualHolidayTheme(new Date(now.getTime() + (Number(getIsraelDateParts(now).hour)>=17 ? 86400000 : 0)));
-      if (annualHoliday) {
+      if (annualHoliday && !(useHanukkah2026 && annualHoliday.key === "chanukah")) {
         activeHoliday = { ...this.holidayData[annualHoliday.key] };
         if (annualHoliday.key === "chanukah") {
-          activeHoliday.text = `חג חנוכה שמח! · נר ${["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"][annualHoliday.candle]}`;
+          activeHoliday = hanukkahTheme(activeHoliday, annualHoliday.candle);
         }
       }
     }
@@ -1484,7 +1519,7 @@ const ThemeController = {
       // --- מצב חג ---
       if (activeHoliday.className) document.body.classList.add(activeHoliday.className);
       titleEl.innerText = activeHoliday.text;
-      if(activeHoliday.className === "hanukkah") { const n = ["","ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי","שמיני"].findIndex((v,i)=>i>0 && activeHoliday.text.endsWith(" "+v)); document.getElementById("hanukkahMenorah").textContent = Array.from({length:9},(_,i)=>i===4 || (i>4 ? 9-i : 8-i)<=n ? "🕯️" : "│").join(" "); }
+      if(activeHoliday.className === "hanukkah") { const n = activeHoliday.candle || 0; document.getElementById("hanukkahMenorah").textContent = Array.from({length:9},(_,i)=>i===4 || (i>4 ? 9-i : 8-i)<=n ? "🕯️" : "│").join(" "); }
       document.body.style.background = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${activeHoliday.bg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
     } 
