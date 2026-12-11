@@ -1536,7 +1536,7 @@ const ThemeController = {
       // --- מצב חג ---
       if (activeHoliday.className) document.body.classList.add(activeHoliday.className);
       titleEl.innerText = activeHoliday.text;
-      if(activeHoliday.className === "hanukkah") { const n = activeHoliday.candle || 0; document.getElementById("hanukkahMenorah").textContent = Array.from({length:9},(_,i)=>i===4 || (i>4 ? 9-i : 8-i)<=n ? "🕯️" : "│").join(" "); }
+      if(activeHoliday.className === "hanukkah") { const n = activeHoliday.candle || 0; document.getElementById("hanukkahMenorah").textContent = Array.from({length:9},(_,i)=>i===4 || (i>4 ? 9-i : 5+i)<=n ? "🕯️" : "│").join(" "); }
       document.body.style.background = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${activeHoliday.bg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
     } 
