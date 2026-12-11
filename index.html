@@ -1118,17 +1118,20 @@ async function loadShabbatInfo() {
 
   const box = document.getElementById("shabbatBox");
   const now = Date.now();
+  const festiveGreeting = now >= Date.parse("2026-12-11T00:00:00+02:00") && now < hanukkah2026End;
+  document.getElementById("residentNotice").style.display = festiveGreeting ? "none" : "";
+  box.closest(".card").querySelector("h2").textContent = festiveGreeting ? "חג חנוכה שמח" : "הודעות";
   // Special greeting for the eighth night; normal Shabbat content returns afterwards.
   if (now >= Date.parse("2026-12-11T00:00:00+02:00") && now < hanukkah2026End) {
     box.style.display = "block";
     const candles = Array.from({length:9}, (_, i) => '<span style="display:inline-block;text-align:center;width:7%;vertical-align:bottom"><span style="display:block;color:#ffd76b;font-size:1.1em;text-shadow:0 0 12px #ffb52e">✦</span><span style="display:block;margin:auto;width:7px;height:'+ (i===4?24:15) +'px;background:linear-gradient(#fff3bd,#d6a54c);border-radius:3px"></span></span>').join("");
     box.innerHTML = `
       <section dir="rtl" style="text-align:center;padding:8px 10px;color:#fff5d6;background:linear-gradient(135deg,#20150c,#4b3017);border:1px solid #d5ad64;border-radius:14px;">
-        <div style="font-size:clamp(20px,2vw,34px);font-weight:800;color:#ffe09a;">נר שמיני של חנוכה · זאת חנוכה</div>
+        <div style="font-size:clamp(26px,3vw,52px);font-weight:800;color:#ffe09a;">נר שמיני של חנוכה · זאת חנוכה</div>
         <div aria-hidden="true" style="margin:5px auto 8px;max-width:330px;border-bottom:3px solid #d5ad64;">${candles}</div>
-        <div style="font-size:clamp(15px,1.35vw,23px);line-height:1.5;">שמונה נרות, שמונה ימים של אור.<br>גם כשהחג מסתיים, האור שאנחנו מעניקים זה לזה נשאר.<br>שנזכה לבית מלא אהבה, בריאות, אחדות ובשורות טובות.</div>
-        <div style="margin-top:7px;color:#ffe09a;font-weight:bold;font-size:clamp(15px,1.4vw,24px);">חג חנוכה שמח ושבת שלום לכל דיירי יחזקאל 7!</div>
-        <div style="font-size:13px;margin-top:3px;">בברכה, ועד הבית</div>
+        <div style="font-size:clamp(20px,2.2vw,38px);line-height:1.35;">שמונה נרות, שמונה ימים של אור.<br>גם כשהחג מסתיים, האור שאנחנו מעניקים זה לזה נשאר.<br>שנזכה לבית מלא אהבה, בריאות, אחדות ובשורות טובות.</div>
+        <div style="margin-top:7px;color:#ffe09a;font-weight:bold;font-size:clamp(20px,2.2vw,38px);">חג חנוכה שמח ושבת שלום לכל דיירי יחזקאל 7!</div>
+        <div style="font-size:clamp(16px,1.5vw,26px);margin-top:6px;">בברכה, ועד הבית</div>
       </section>`;
     return;
   }
