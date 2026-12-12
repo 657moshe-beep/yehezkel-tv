@@ -907,7 +907,7 @@ function isShabbatThemeTime(now = new Date()) {
   const hour = Number(getIsraelDateParts(now).hour);
 
   // בכל שבוע: משישי בבוקר ועד מוצאי שבת.
-  return (weekday === "Fri" && hour >= 8) || (weekday === "Sat" && hour < 21);
+  return (weekday === "Fri" && hour >= 8) || (weekday === "Sat" && hour < 18);
 }
 
 // גיבוי מקומי ואוטומטי לחגים: פועל בכל שנה גם אם שירות לוח השנה אינו זמין.
@@ -1485,6 +1485,7 @@ const ThemeController = {
     // 1. נבדוק אם יש חג היום בלוח העברי
     let activeHoliday = null;
     const useHanukkah2026 = israelDate >= "2026-12-04" && israelDate <= "2026-12-13";
+    const afterHanukkah = israelDate === "2026-12-12" && now.getTime() >= hanukkah2026End;
     const scheduledCandle = useHanukkah2026 ? hanukkah2026Count(now) : 0;
     if (scheduledCandle) activeHoliday = hanukkahTheme(this.holidayData.chanukah, scheduledCandle);
     if (!activeHoliday) try {
@@ -1532,6 +1533,7 @@ const ThemeController = {
       }
     }
 
+    if (afterHanukkah) activeHoliday = null;
     // 2. מחילים את העיצוב (חג / שבת / יום חול)
     document.body.className = ""; 
     document.getElementById("hanukkahMenorah").textContent = "";
@@ -1544,7 +1546,7 @@ const ThemeController = {
       document.body.style.background = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${activeHoliday.bg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
     } 
-    else if (isShabbatThemeTime(now)) {
+    else if (!afterHanukkah && isShabbatThemeTime(now)) {
       // --- מצב שבת ---
       document.body.classList.add("shabbat");
       document.body.style.background = ""; 
@@ -1556,7 +1558,7 @@ const ThemeController = {
       document.body.style.background = `linear-gradient(rgba(7,10,18,0.34), rgba(7,10,18,0.34)), url('${randomImg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
       
-      if (day === 0 || day === 6) {
+      if (afterHanukkah || day === 0 || day === 6) {
         titleEl.innerText = "שבוע טוב ומבורך!";
       } else {
         titleEl.innerText = "יחזקאל 7";
