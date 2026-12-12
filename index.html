@@ -1142,7 +1142,7 @@ const dayIL = new Intl.DateTimeFormat("en-US", {
   weekday: "short"
 }).format(new Date()); // Fri / Sat
 
-if (dayIL !== "Fri" && dayIL !== "Sat") {
+if (!isShabbatThemeTime(new Date())) {
   box.style.display = "none";
   return;
 }
@@ -1375,7 +1375,7 @@ const ThemeController = {
 
   async applyTheme() {
     const now = new Date();
-    const day = now.getDay();
+    const day = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(new Intl.DateTimeFormat("en-US", {timeZone:"Asia/Jerusalem",weekday:"short"}).format(now));
     const titleEl = document.querySelector('h1');
 
     if (syncYomKippurMode()) return;
@@ -1534,6 +1534,7 @@ const ThemeController = {
 
     // 2. מחילים את העיצוב (חג / שבת / יום חול)
     document.body.className = ""; 
+    document.getElementById("hanukkahMenorah").textContent = "";
     
     if (activeHoliday) {
       // --- מצב חג ---
@@ -1555,7 +1556,7 @@ const ThemeController = {
       document.body.style.background = `linear-gradient(rgba(7,10,18,0.34), rgba(7,10,18,0.34)), url('${randomImg}') no-repeat center center fixed`;
       document.body.style.backgroundSize = "cover";
       
-      if (day === 0) {
+      if (day === 0 || day === 6) {
         titleEl.innerText = "שבוע טוב ומבורך!";
       } else {
         titleEl.innerText = "יחזקאל 7";
