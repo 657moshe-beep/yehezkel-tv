@@ -799,6 +799,31 @@ body.hanukkah #residentNotice {color:#fff!important;font-weight:800;font-size:cl
 }
 #hanukkahMenorah {display:none;direction:ltr;text-align:center;font-size:clamp(26px,3vw,50px);letter-spacing:.12em;color:#ffd77a;}
 body.hanukkah #hanukkahMenorah {display:block;}
+
+/* Lobby typography and layout: regular days */
+body:not([class]), body[class=""] {padding-bottom:12vh;}
+body[class=""] header, body:not([class]) header {align-items:center;padding:2.5vh 4vw;background:rgba(8,18,33,.66);}
+body[class=""] header h1, body:not([class]) header h1 {max-width:none;font-size:clamp(28px,3.8vw,76px);background:none;-webkit-text-fill-color:#fff;color:#fff;line-height:1.15;}
+.clock {white-space:normal;line-height:1.25;flex-shrink:0;}
+.clock-time {display:block;direction:ltr;font-size:clamp(30px,4vw,76px);font-weight:800;color:inherit;font-variant-numeric:tabular-nums;}
+.clock-date {display:block;direction:rtl;font-size:clamp(17px,1.8vw,34px);font-weight:650;margin-top:.5vh;}
+.clock-hebrew {display:block;direction:rtl;font-size:clamp(15px,1.5vw,29px);margin-top:.5vh;}
+body[class=""] .clock, body:not([class]) .clock {color:#fff;}
+body[class=""] #residentNotice, body:not([class]) #residentNotice {font-size:clamp(22px,2.8vw,54px)!important;line-height:1.45!important;font-weight:650;display:flex;flex-direction:column;justify-content:center;flex:1;}
+.notice-sign {display:block;font-size:.58em;font-weight:500;color:#d8e5f5;margin-top:1.5vh;}
+.notice-footer {display:block;border-top:1px solid rgba(255,255,255,.24);margin-top:2.5vh;padding-top:1.5vh;font-size:.67em;font-weight:650;}
+@media(min-width:801px){
+ body[class=""] main, body:not([class]) main {transform:none;min-height:0;align-items:stretch;gap:2vw;padding:2vh 4vw;}
+ body[class=""] .card, body:not([class]) .card {flex:1 1 0;width:auto;min-width:0;min-height:0;padding:2vw;background:rgba(9,22,39,.82);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 8px 26px rgba(0,0,0,.2);}
+ body[class=""] .card h2, body:not([class]) .card h2 {font-size:clamp(19px,2vw,36px);color:#fff;margin:0 0 1.5vh;padding-bottom:1vh;border-bottom:1px solid rgba(255,255,255,.2);}
+ body[class=""] .weather-temp, body:not([class]) .weather-temp {font-size:clamp(32px,5vw,92px);}
+ body[class=""] .daily, body:not([class]) .daily {gap:.45vw;margin-top:auto;overflow:hidden;}
+ body[class=""] .day, body:not([class]) .day {min-width:0;flex:1;padding:.7vh .15vw;}
+ body[class=""] .day .deg, body:not([class]) .day .deg {font-size:clamp(10px,1.15vw,22px);}
+ body[class=""] .day .icon, body:not([class]) .day .icon {font-size:clamp(18px,2.2vw,40px);}
+ body[class=""] .day .d, body:not([class]) .day .d {font-size:clamp(12px,1.2vw,23px);margin-bottom:2px;}
+ body[class=""] .ticker, body:not([class]) .ticker {height:10vh;}
+}
 </style></head>
 
 <body>
@@ -826,9 +851,9 @@ body.hanukkah #hanukkahMenorah {display:block;}
   <h2>הודעות</h2>
 
 <div id="residentNotice" style="font-size: 1.8em; line-height: 1.5;">
-    נא לשמור על השקט והניקיון<br>
-    יחזקאל 7<br><br>
-    עם ישראל חי 💙
+    <span>נא לשמור על השקט והניקיון<br>בשטחים המשותפים.</span>
+    <span class="notice-sign">תודה על שיתוף הפעולה, ועד הבית · יחזקאל 7</span>
+    <span class="notice-footer">עם ישראל חי 💙</span>
 </div>
 
 
@@ -1047,19 +1072,22 @@ function updateClock(){
 
 
   const time = now.toLocaleTimeString("he-IL", {
+    timeZone: "Asia/Jerusalem",
     hour: "2-digit",
     minute: "2-digit"
   });
 
   const date = now.toLocaleDateString("he-IL", {
     weekday: "long",
+    timeZone: "Asia/Jerusalem",
     day: "numeric",
-    month: "numeric",
+    month: "long",
     year: "numeric"
   });
 
   // תאריך עברי: "4 באדר 5786"
   const rawHeb = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {
+    timeZone: "Asia/Jerusalem",
     day: "numeric",
     month: "long",
     year: "numeric"
@@ -1077,7 +1105,7 @@ function updateClock(){
   }
 
   document.getElementById("clock").innerHTML =
-    time + " | " + date + "<br>" + hebrewDatePretty;
+    `<span class="clock-time">${time}</span><span class="clock-date">${date}</span><span class="clock-hebrew">${hebrewDatePretty}</span>`;
 }
 
 function hebrewDay(n) {
