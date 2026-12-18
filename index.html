@@ -826,6 +826,15 @@ body[class=""] #residentNotice, body:not([class]) #residentNotice {font-size:cla
  body[class=""] .day .d, body:not([class]) .day .d {font-size:clamp(12px,1.2vw,23px);margin-bottom:2px;}
  body[class=""] .ticker, body:not([class]) .ticker {height:10vh;}
 }
+
+/* Temporary power outage notice — no layout displacement on TV */
+header{position:relative;}
+#powerNotice[hidden]{display:none!important;}
+#powerNotice{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40%;text-align:center;line-height:1.25;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none;}
+#powerNotice strong{display:block;color:#ffd88a;font-size:clamp(16px,1.85vw,36px);font-weight:800;}
+#powerNotice .power-date{display:block;font-size:clamp(14px,1.55vw,30px);font-weight:750;margin-top:.35em;}
+#powerNotice small{display:block;font-size:clamp(12px,1.1vw,21px);margin-top:.35em;}
+@media(max-width:800px){#powerNotice{position:static;transform:none;width:100%;order:3;margin-top:12px;}}
 </style></head>
 
 <body>
@@ -838,6 +847,8 @@ body[class=""] #residentNotice, body:not([class]) #residentNotice {font-size:cla
 <header>
   <div><h1>יחזקאל 7</h1><div id="hanukkahMenorah"></div></div>
   <div class="clock" id="clock"></div>
+
+  <div id="powerNotice" hidden><strong>⚡ הפסקת חשמל מתוכננת</strong><span class="power-date">יום שלישי, 22.12.2026 | <bdi>08:30–15:00</bdi></span><small>עקב עבודות ברשת החשמל</small></div>
 </header>
 
 <main>
@@ -1605,6 +1616,10 @@ ThemeController.init();
 
 
 
+</script>
+
+<script>
+(function(){function refreshPowerNotice(){document.getElementById('powerNotice').hidden=Date.now()>=Date.parse('2026-12-22T15:00:00+02:00');}refreshPowerNotice();setInterval(refreshPowerNotice,1000);})();
 </script>
 </body>
 </html>
