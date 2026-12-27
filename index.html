@@ -860,6 +860,15 @@ body.shabbat #residentNotice{flex:0; font-size:clamp(13px,2.25vh,25px)!important
 body.shabbat #shabbatBox{margin-top:auto;padding:1vh;border:1px solid #d5ad64;border-radius:12px;text-align:center;color:#fff5d6;background:rgba(44,34,15,.8);flex-shrink:0;}
 body.shabbat main{min-height:0;}
 header{position:relative;}
+#residentNotice {min-height:0;overflow:hidden;gap:.35vh!important;}
+#residentNotice .scheduled-kicker{color:#ffd88a;font-size:.82em;font-weight:900;}
+#residentNotice .scheduled-title{font-size:1.05em;font-weight:900;}
+#residentNotice .scheduled-time{font-size:.9em;font-weight:850;color:#ffd88a;}
+#residentNotice .scheduled-count{font-size:.67em;font-weight:800;color:#ffd88a;}
+#residentNotice .scheduled-message{font-size:.66em;white-space:pre-line;overflow-wrap:anywhere;}
+#residentNotice .scheduled-footer{font-size:.49em;line-height:1.25;border-top:1px solid #ffffff40;padding-top:.3em;overflow-wrap:anywhere;}
+#residentNotice .scheduled-sign{font-size:.46em;color:inherit;}
+@media(min-width:801px){body[class=""] #residentNotice,body:not([class]) #residentNotice{font-size:clamp(15px,3.1vh,30px)!important;line-height:1.12!important;}body[class=""] main>.card:first-of-type,body:not([class]) main>.card:first-of-type{min-height:0;overflow:hidden;}}
 </style></head>
 
 <body>
@@ -887,25 +896,27 @@ header{position:relative;}
  <div class="card">
   <h2>הודעות</h2>
 
-<div id="residentNotice" style="font-size:clamp(22px,2.9vw,54px)!important; line-height:1.12!important; gap:.24em; text-align:center; display:flex; flex-direction:column; justify-content:center;">
-    <span id="meetingReminderDay" style="font-size:1.12em;font-weight:900;color:#ffd88a;">📢 מחר!</span>
-    <span style="font-size:1.05em;font-weight:900;color:#fff;">אסיפת דיירים שנתית</span>
-    <span style="font-size:1.55em;font-weight:900;color:#ffd88a;">20:00</span>
-    <span style="font-size:.75em;font-weight:800;">יום ראשון · 27.12.2026</span>
-    <span style="font-size:.58em;line-height:1.3;">סיכום שנת 2026 · בחירת ועד הבית לשנת 2027<br>נושאים נוספים והצעות הדיירים</span>
-    <span style="font-size:.65em;font-weight:800;">חשוב להגיע!</span>
-    <span class="notice-footer" style="font-size:.43em;line-height:1.3;margin-top:.2em;padding-top:.3em;">בהיעדר מניין חוקי, האסיפה תידחה לשעה 20:10 ותתקיים בכל מספר משתתפים, בהתאם לסעיף 8(ב) לתקנון המצוי.</span>
-    <span class="notice-sign" style="font-size:.45em;margin-top:.15em;">ועד הבית · יחזקאל 7</span>
-</div>
+<div id="residentNotice" style="text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.12em;"></div>
 <script>
 (function(){
-  function updateMeetingDay(){
-    const el=document.getElementById("meetingReminderDay");
-    if(!el)return;
-    const now=Date.now();
-    el.textContent=now<Date.parse("2026-12-27T00:00:00+02:00")?"📢 מחר!":now<Date.parse("2026-12-28T00:00:00+02:00")?"📢 היום!":"אסיפת דיירים";
-  }
-  updateMeetingDay();setInterval(updateMeetingDay,30000);
+var notice={"title":"אסיפת דיירים שנתית","message":"סיכום שנת 2026 · בחירת ועד הבית לשנת 2027\nנושאים נוספים והצעות הדיירים\nחשוב להגיע!","footer":"בהיעדר מניין חוקי, האסיפה תידחה לשעה 20:10 ותתקיים בכל מספר משתתפים, בהתאם לסעיף 8(ב) לתקנון המצוי.","start":"2026-12-26T00:00:00+02:00","event":"2026-12-27T20:00:00+02:00","end":"2026-12-27T22:00:00+02:00"};
+var root=document.getElementById("residentNotice");
+var last="";
+function add(value,cls){if(!value)return;var el=document.createElement("div");el.className=cls;el.textContent=value;root.appendChild(el);}
+function render(){
+ var now=Date.now(), start=Date.parse(notice.start), end=Date.parse(notice.end), event=Date.parse(notice.event);
+ var active=notice.title && now>=start && now<end;
+ var remaining=Math.ceil((event-now)/60000);
+ var timer=Number.isFinite(event)?(remaining>0?"נותרו "+Math.floor(remaining/60)+" שעות ו-"+(remaining%60)+" דקות":"מועד האירוע הגיע"):"";
+ var key=JSON.stringify([notice,active,timer]);if(key===last)return;last=key;
+ root.textContent="";
+ if(!active){add("אין הודעות חדשות","scheduled-title");add("בברכה, ועד הבית · יחזקאל 7","scheduled-sign");return;}
+ add("📢 הודעה לדיירים","scheduled-kicker");add(notice.title,"scheduled-title");
+ if(Number.isFinite(event)){add(new Intl.DateTimeFormat("he-IL",{timeZone:"Asia/Jerusalem",weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(event)),"scheduled-time");add(timer,"scheduled-count");}
+ add(notice.message,"scheduled-message");add(notice.footer,"scheduled-footer");add("ועד הבית · יחזקאל 7","scheduled-sign");
+}
+function refresh(){fetch("notice.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("notice");return r.json();}).then(function(n){if(typeof n.title==="string"&&Number.isFinite(Date.parse(n.start))&&Date.parse(n.end)>Date.parse(n.start)){notice=n;render();}}).catch(function(){});}
+render();refresh();setInterval(render,1000);setInterval(refresh,30000);
 })();
 </script>
 
