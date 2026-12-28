@@ -913,7 +913,7 @@ function render(){
  var key=JSON.stringify([notice,active,timer]);if(key===last)return;last=key;
  root.textContent="";
  if(!active){add("אין הודעות חדשות","scheduled-title");add("בברכה, ועד הבית · יחזקאל 7","scheduled-sign");return;}
- if(notice.layout==="payments"){add("תשלומי ועד הבית לשנת 2027","pay-title");add("נא להכין צ׳קים לפקודת","pay-label");add("ועד הבית יחזקאל 7","pay-name");add("10 בכל חודש","pay-date");add("מסירת הצ׳קים עד 5.1.2027","pay-name");add("למשלמים בהוראת קבע","pay-label");add("מזרחי טפחות (20) · סניף 647","pay-bank");add("חשבון 439770","pay-account");add("תודה על שיתוף הפעולה · ועד הבית","pay-sign");return;}
+ if(notice.layout==="payments"){add("תשלומי ועד הבית לשנת 2027","pay-title");add("נא להכין צ׳קים לפקודת","pay-label");add("ועד הבית יחזקאל 7","pay-name");add("180 ₪ לחודש · 10 בכל חודש","pay-date");add("מסירת הצ׳קים עד 5.1.2027","pay-name");add("למשלמים בהוראת קבע","pay-label");add("מזרחי טפחות (20) · סניף 647","pay-bank");add("חשבון 439770","pay-account");add("תודה על שיתוף הפעולה · ועד הבית","pay-sign");return;}
  add("📢 הודעה לדיירים","scheduled-kicker");add(notice.title,"scheduled-title");
  if(Number.isFinite(event)){add(new Intl.DateTimeFormat("he-IL",{timeZone:"Asia/Jerusalem",weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(event)),"scheduled-time");add(timer,"scheduled-count");}
  add(notice.message,"scheduled-message");add(notice.footer,"scheduled-footer");add("ועד הבית · יחזקאל 7","scheduled-sign");
